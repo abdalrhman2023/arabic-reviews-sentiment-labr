@@ -36,11 +36,20 @@ QUICK_EXAMPLES: Dict[str, str] = {
 }
 
 
+def has_model_weights(model_dir: Path) -> bool:
+    """Verify that both config.json and actual model weights exist locally."""
+    if not model_dir.exists() or not (model_dir / "config.json").is_file():
+        return False
+    return (model_dir / "model.safetensors").is_file() or (model_dir / "pytorch_model.bin").is_file()
+
+
 @st.cache_resource(show_spinner="جاري تحميل نموذج MARBERTv2...")
 def load_model_and_tokenizer() -> Tuple[AutoTokenizer, AutoModelForSequenceClassification, torch.device]:
     """Load the fine-tuned Transformer and tokenizer once from saved_model/."""
-    if not SAVED_MODEL_DIR.exists() or not (SAVED_MODEL_DIR / "config.json").exists():
-        raise FileNotFoundError(f"لم يتم العثور على النموذج في {SAVED_MODEL_DIR}")
+    if not has_model_weights(SAVED_MODEL_DIR):
+        raise FileNotFoundError(
+            f"لم يتم العثور على ملفات أوزان النموذج (model.safetensors أو pytorch_model.bin) في {SAVED_MODEL_DIR}"
+        )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     tokenizer = AutoTokenizer.from_pretrained(str(SAVED_MODEL_DIR), local_files_only=True)
@@ -163,7 +172,21 @@ def main() -> None:
     st.title("📚 تحليل مشاعر المراجعات العربية")
     st.caption("تصنيف ثلاثي للمراجعات (سلبي / محايد / إيجابي) باستخدام نموذج MARBERTv2 المدرّب بأوزان الفئات المتوازنة على بيانات LABR.")
 
-    tokenizer, model, device = load_model_and_tokenizer()
+    if not has_model_weights(SAVED_MODEL_DIR):
+        st.error(
+            "⚠️ ملفات أوزان النموذج (`model.safetensors` أو `pytorch_model.bin`) غير موجودة داخل مجلد `saved_model/`. "
+            "بما أن ملفات الأوزان الكبيرة مستبعدة من Git، يُرجى تنزيل أوزان النموذج المدرّب ووضعها داخل `saved_model/` "
+            "أو تشغيل `notebooks/train_colab.ipynb` على Google Colab لإنتاجها."
+        )
+        st.stop()
+
+    try:
+        tokenizer, model, device = load_model_and_tokenizer()
+    except FileNotFoundError:
+        st.error(
+            "⚠️ تعذّر تحميل أوزان النموذج من `saved_model/`. يُرجى تنزيل الأوزان أو تشغيل `notebooks/train_colab.ipynb`."
+        )
+        st.stop()
 
     st.markdown("**أمثلة سريعة للتجربة:**")
     col1, col2, col3 = st.columns(3)
