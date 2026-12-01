@@ -1,0 +1,10 @@
+datasets
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+streamlit
+torch>=2.2.0
+transformers>=4.40.0
+accelerate>=0.28.0

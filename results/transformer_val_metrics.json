@@ -1,0 +1,68 @@
+{
+  "best_model_key": "exp5_marbertv2_weighted",
+  "model_name": "UBC-NLP/MARBERTv2",
+  "use_class_weights": true,
+  "num_classes": 3,
+  "dry_run": false,
+  "seed": 42,
+  "timestamp_utc": "2026-12-01T07:12:50.130748+00:00",
+  "hyperparameters": {
+    "max_length": 128,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "epochs": 3,
+    "lr": 2e-05,
+    "fp16": true
+  },
+  "split_sizes": {
+    "train": 11507,
+    "val": 1438
+  },
+  "train_class_weights_balanced": {
+    "Negative": 0.8406019431660458,
+    "Neutral": 1.6547310900201322,
+    "Positive": 0.8291540567805159
+  },
+  "val": {
+    "macro_f1": 0.6550737982783746,
+    "weighted_f1": 0.700564253163319,
+    "accuracy": 0.6891515994436718,
+    "per_class": {
+      "Negative": {
+        "precision": 0.8284600389863548,
+        "recall": 0.7456140350877193,
+        "f1": 0.7848568790397045,
+        "support": 570
+      },
+      "Neutral": {
+        "precision": 0.3723958333333333,
+        "recall": 0.49310344827586206,
+        "f1": 0.42433234421364985,
+        "support": 290
+      },
+      "Positive": {
+        "precision": 0.7818853974121996,
+        "recall": 0.7318339100346021,
+        "f1": 0.7560321715817694,
+        "support": 578
+      }
+    },
+    "confusion_matrix": [
+      [
+        425,
+        114,
+        31
+      ],
+      [
+        60,
+        143,
+        87
+      ],
+      [
+        28,
+        127,
+        423
+      ]
+    ]
+  }
+}

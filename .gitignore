@@ -1,0 +1,30 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter & Colab Artifacts
+.ipynb_checkpoints/
+labr_colab_outputs/
+labr_colab_outputs.zip
+*.zip
+
+# Model Weights & Training Checkpoints (too large for Git)
+checkpoints/
+*_checkpoints/
+saved_model/*.safetensors
+saved_model/*.bin
+saved_model/*/
+
+# OS & Editor Temp Files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+.vscode/
+.idea/

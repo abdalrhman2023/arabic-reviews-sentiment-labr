@@ -1,0 +1,197 @@
+{
+  "dataset": "mohamedadaly/labr",
+  "num_classes": 3,
+  "label_names": {
+    "0": "Negative",
+    "1": "Neutral",
+    "2": "Positive"
+  },
+  "seed": 42,
+  "timestamp_utc": "2026-12-01T06:40:27.505791+00:00",
+  "split_sizes": {
+    "train": 11507,
+    "val": 1438,
+    "test": 1439
+  },
+  "train_class_weights_balanced": {
+    "Negative": 0.8406019431660458,
+    "Neutral": 1.6547310900201322,
+    "Positive": 0.8291540567805159
+  },
+  "models": {
+    "baseline_1_word_tfidf_logreg": {
+      "description": "Word TF-IDF (1-2 n-grams) + Balanced LogisticRegression",
+      "val": {
+        "macro_f1": 0.6026122566651169,
+        "weighted_f1": 0.6468099502455731,
+        "accuracy": 0.6453407510431154,
+        "per_class": {
+          "Negative": {
+            "precision": 0.7383512544802867,
+            "recall": 0.7228070175438597,
+            "f1": 0.7304964539007093,
+            "support": 570
+          },
+          "Neutral": {
+            "precision": 0.3708609271523179,
+            "recall": 0.38620689655172413,
+            "f1": 0.3783783783783784,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.698961937716263,
+            "recall": 0.698961937716263,
+            "f1": 0.698961937716263,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            412,
+            86,
+            72
+          ],
+          [
+            76,
+            112,
+            102
+          ],
+          [
+            70,
+            104,
+            404
+          ]
+        ]
+      },
+      "test": {
+        "macro_f1": 0.5734046697763612,
+        "weighted_f1": 0.620290023498284,
+        "accuracy": 0.6198749131341209,
+        "per_class": {
+          "Negative": {
+            "precision": 0.7106227106227107,
+            "recall": 0.6795096322241682,
+            "f1": 0.6947179946284691,
+            "support": 571
+          },
+          "Neutral": {
+            "precision": 0.33447098976109213,
+            "recall": 0.33793103448275863,
+            "f1": 0.3361921097770154,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.6766666666666666,
+            "recall": 0.7024221453287197,
+            "f1": 0.6893039049235993,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            388,
+            94,
+            89
+          ],
+          [
+            87,
+            98,
+            105
+          ],
+          [
+            71,
+            101,
+            406
+          ]
+        ]
+      }
+    },
+    "baseline_2_word_char_tfidf_linearsvc": {
+      "description": "Word (1-2) + Char_wb (3-5) TF-IDF + Balanced LinearSVC",
+      "val": {
+        "macro_f1": 0.5870493896073442,
+        "weighted_f1": 0.641654120033657,
+        "accuracy": 0.652990264255911,
+        "per_class": {
+          "Negative": {
+            "precision": 0.7058823529411765,
+            "recall": 0.7789473684210526,
+            "f1": 0.7406171809841534,
+            "support": 570
+          },
+          "Neutral": {
+            "precision": 0.36619718309859156,
+            "recall": 0.2689655172413793,
+            "f1": 0.3101391650099404,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.6996644295302014,
+            "recall": 0.7214532871972318,
+            "f1": 0.7103918228279387,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            444,
+            58,
+            68
+          ],
+          [
+            101,
+            78,
+            111
+          ],
+          [
+            84,
+            77,
+            417
+          ]
+        ]
+      },
+      "test": {
+        "macro_f1": 0.5608646000842454,
+        "weighted_f1": 0.6174649937342975,
+        "accuracy": 0.6289089645587214,
+        "per_class": {
+          "Negative": {
+            "precision": 0.6955074875207987,
+            "recall": 0.7320490367775832,
+            "f1": 0.7133105802047781,
+            "support": 571
+          },
+          "Neutral": {
+            "precision": 0.323943661971831,
+            "recall": 0.23793103448275862,
+            "f1": 0.27435387673956263,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.6688,
+            "recall": 0.7231833910034602,
+            "f1": 0.6949293433083957,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            418,
+            65,
+            88
+          ],
+          [
+            102,
+            69,
+            119
+          ],
+          [
+            81,
+            79,
+            418
+          ]
+        ]
+      }
+    }
+  }
+}

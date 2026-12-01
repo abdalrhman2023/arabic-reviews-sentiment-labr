@@ -1,0 +1,304 @@
+{
+  "dataset": "mohamedadaly/labr",
+  "num_classes": 3,
+  "label_names": {
+    "0": "Negative",
+    "1": "Neutral",
+    "2": "Positive"
+  },
+  "seed": 42,
+  "timestamp_utc": "2026-12-01T07:12:50.130748+00:00",
+  "hyperparameters": {
+    "max_length": 128,
+    "batch_size": 16,
+    "grad_accum": 2,
+    "epochs": 3,
+    "lr": 2e-05,
+    "fp16": true
+  },
+  "split_sizes": {
+    "train": 11507,
+    "val": 1438,
+    "test": 1439
+  },
+  "models": {
+    "exp3_arabertv02": {
+      "model_name": "aubmindlab/bert-base-arabertv02",
+      "description": "AraBERTv02 (Unweighted CE)",
+      "use_class_weights": false,
+      "train_class_weights_balanced": null,
+      "val": {
+        "macro_f1": 0.6323597405957274,
+        "weighted_f1": 0.6904729337456529,
+        "accuracy": 0.7009735744089013,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8234165067178503,
+            "recall": 0.7526315789473684,
+            "f1": 0.7864344637946837,
+            "support": 570
+          },
+          "Neutral": {
+            "precision": 0.3926940639269406,
+            "recall": 0.296551724137931,
+            "f1": 0.3379174852652259,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.7063037249283668,
+            "recall": 0.8529411764705882,
+            "f1": 0.7727272727272727,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            429,
+            77,
+            64
+          ],
+          [
+            63,
+            86,
+            141
+          ],
+          [
+            29,
+            56,
+            493
+          ]
+        ]
+      },
+      "test": {
+        "macro_f1": 0.6371862494574759,
+        "weighted_f1": 0.6959431525356348,
+        "accuracy": 0.7095205003474635,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8307086614173228,
+            "recall": 0.7390542907180385,
+            "f1": 0.7822057460611678,
+            "support": 571
+          },
+          "Neutral": {
+            "precision": 0.4117647058823529,
+            "recall": 0.2896551724137931,
+            "f1": 0.340080971659919,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.7083906464924347,
+            "recall": 0.8910034602076125,
+            "f1": 0.789272030651341,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            422,
+            81,
+            68
+          ],
+          [
+            62,
+            84,
+            144
+          ],
+          [
+            24,
+            39,
+            515
+          ]
+        ]
+      },
+      "saved_path": "saved_model/exp3_arabertv02"
+    },
+    "exp4_marbertv2_unweighted": {
+      "model_name": "UBC-NLP/MARBERTv2",
+      "description": "MARBERTv2 (Unweighted CE)",
+      "use_class_weights": false,
+      "train_class_weights_balanced": null,
+      "val": {
+        "macro_f1": 0.6487026944289036,
+        "weighted_f1": 0.7040423335370066,
+        "accuracy": 0.7093184979137691,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8043087971274686,
+            "recall": 0.7859649122807018,
+            "f1": 0.7950310559006211,
+            "support": 570
+          },
+          "Neutral": {
+            "precision": 0.3952569169960474,
+            "recall": 0.3448275862068966,
+            "f1": 0.3683241252302026,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.7515923566878981,
+            "recall": 0.8166089965397924,
+            "f1": 0.7827529021558872,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            448,
+            79,
+            43
+          ],
+          [
+            77,
+            100,
+            113
+          ],
+          [
+            32,
+            74,
+            472
+          ]
+        ]
+      },
+      "test": {
+        "macro_f1": 0.6612023286446884,
+        "weighted_f1": 0.7097505810681666,
+        "accuracy": 0.7157748436414176,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8059701492537313,
+            "recall": 0.7565674255691769,
+            "f1": 0.7804878048780488,
+            "support": 571
+          },
+          "Neutral": {
+            "precision": 0.45491803278688525,
+            "recall": 0.38275862068965516,
+            "f1": 0.4157303370786517,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.7389984825493171,
+            "recall": 0.842560553633218,
+            "f1": 0.7873888439773646,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            432,
+            84,
+            55
+          ],
+          [
+            62,
+            111,
+            117
+          ],
+          [
+            42,
+            49,
+            487
+          ]
+        ]
+      },
+      "saved_path": "saved_model/exp4_marbertv2_unweighted"
+    },
+    "exp5_marbertv2_weighted": {
+      "model_name": "UBC-NLP/MARBERTv2",
+      "description": "MARBERTv2 (Balanced Weighted CE)",
+      "use_class_weights": true,
+      "train_class_weights_balanced": {
+        "Negative": 0.8406019431660458,
+        "Neutral": 1.6547310900201322,
+        "Positive": 0.8291540567805159
+      },
+      "val": {
+        "macro_f1": 0.6550737982783746,
+        "weighted_f1": 0.700564253163319,
+        "accuracy": 0.6891515994436718,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8284600389863548,
+            "recall": 0.7456140350877193,
+            "f1": 0.7848568790397045,
+            "support": 570
+          },
+          "Neutral": {
+            "precision": 0.3723958333333333,
+            "recall": 0.49310344827586206,
+            "f1": 0.42433234421364985,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.7818853974121996,
+            "recall": 0.7318339100346021,
+            "f1": 0.7560321715817694,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            425,
+            114,
+            31
+          ],
+          [
+            60,
+            143,
+            87
+          ],
+          [
+            28,
+            127,
+            423
+          ]
+        ]
+      },
+      "test": {
+        "macro_f1": 0.6763686973675451,
+        "weighted_f1": 0.716308007491787,
+        "accuracy": 0.7095205003474635,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8228346456692913,
+            "recall": 0.7320490367775832,
+            "f1": 0.7747914735866543,
+            "support": 571
+          },
+          "Neutral": {
+            "precision": 0.4309859154929577,
+            "recall": 0.5275862068965518,
+            "f1": 0.4744186046511628,
+            "support": 290
+          },
+          "Positive": {
+            "precision": 0.78125,
+            "recall": 0.7785467128027682,
+            "f1": 0.779896013864818,
+            "support": 578
+          }
+        },
+        "confusion_matrix": [
+          [
+            418,
+            111,
+            42
+          ],
+          [
+            53,
+            153,
+            84
+          ],
+          [
+            37,
+            91,
+            450
+          ]
+        ]
+      },
+      "saved_path": "saved_model/exp5_marbertv2_weighted"
+    }
+  },
+  "best_model_key": "exp5_marbertv2_weighted"
+}
