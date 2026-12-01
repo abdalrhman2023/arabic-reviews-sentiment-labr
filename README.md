@@ -73,7 +73,9 @@ From `results/test_metrics.json` (`N = 1,439`):
 
 - **Key Takeaway:** Switching from MSA-oriented `AraBERTv02` to dialect-aware `MARBERTv2` with Train-only balanced Cross-Entropy weights improved **Test Macro-F1 by `+0.1030`** over the best TF-IDF baseline (`0.5734` $\rightarrow$ `0.6764`) and lifted **`Neutral` F1 from `0.3362` to `0.4744`**. Extreme polarity reversals (`Negative` $\leftrightarrow$ `Positive`) account for only `42 + 37 = 79 / 1,439` (`5.49%`) of test samples.
 
-### Test Confusion Matrix (`saved_model/`)
+### Test Confusion Matrix & Model Comparison (`saved_model/`)
+![Model Comparison](results/model_comparison.png)
+
 ![Test Confusion Matrix](results/confusion_matrix.png)
 
 ---
@@ -104,7 +106,7 @@ Inspection of the top 30 highest-confidence misclassifications in `data/error_an
 
 ```text
 Multi-Class Arabic Reviews Sentiment/
-├── PROJECT_SPEC.md
+├── PROJECT_REPORT.md                   # Technical defense report & Q&A
 ├── requirements.txt
 ├── .gitignore
 ├── app.py                              # Streamlit RTL inference app
@@ -129,6 +131,7 @@ Multi-Class Arabic Reviews Sentiment/
 │   ├── test_metrics.json
 │   ├── class_distribution.png
 │   ├── review_length_distribution.png
+│   ├── model_comparison.png
 │   └── confusion_matrix.png
 └── saved_model/                        # Best Colab checkpoint (MARBERTv2 Weighted CE)
 ```

@@ -70,7 +70,7 @@ Dynamic inspection of `mohamedadaly/labr` via `src/eda.py` showed:
 
 ### 3.2 Data Leakage Prevention Audit (Verified)
 Five strict ML engineering safeguards were audited and verified across the workspace:
-1. **Pre-Split Deduplication:** All HF splits were combined, cleaned, checked for nulls/empty strings (`0` dropped), and deduplicated on `clean_text` **before** splitting, removing **`311` duplicate reviews** (`14,695` $\rightarrow$ **`14,384`**).
+1. **Mitigating Built-In Hugging Face Split Overlap:** Auditing the raw `mohamedadaly/labr` HF `train` (`11,760`) and `test` (`2,935`) splits revealed **`65` exact `raw_text` overlaps (`68` after normalization)** between HF's built-in `train` and `test` splits. Merging all HF splits, cleaning, and deduplicating **before** splitting prevented all `68` cross-split leaks and removed **`311` duplicate cleaned texts** (`14,695` $\rightarrow$ **`14,384`** across `272` duplicate groups, with only `14` 3-class label conflicts).
 2. **Disjoint Stratified 80 / 10 / 10 Split (`seed=42`):**
    - `data/train_split.csv`: **11,507** (`Negative: 39.65%`, `Neutral: 20.14%`, `Positive: 40.20%`)
    - `data/val_split.csv`: **1,438** (`Negative: 39.64%`, `Neutral: 20.17%`, `Positive: 40.19%`)
@@ -81,10 +81,12 @@ Five strict ML engineering safeguards were audited and verified across the works
    - `Negative`: **`0.8406`** | `Neutral`: **`1.6547`** | `Positive`: **`0.8292`**
 5. **Single Shared Cleaner:** `clean_arabic_text` is imported identically by EDA, baselines, Transformer training, test evaluation, and Streamlit inference.
 
-### 3.3 Class Balance & Sequence-Length Justification (`max_length = 128`)
+### 3.3 Class Balance, Script Audit & Sequence-Length Justification (`max_length = 128`)
 - **Cleaned Dataset Counts (`N = 14,384`):** `Negative = 5,704 (39.66%)`, `Neutral = 2,898 (20.15%)`, `Positive = 5,782 (40.20%)`.
-- **Cleaned Word-Count Statistics:** `min = 1`, `median = 32.0`, `mean = 61.3`, `P90 = 137.0`, `P95 = 211.0`, `P99 = 485.0`, `max = 2,912`.
-- **`89.11%` of all reviews are `<= 128` words**, justifying `max_length = 128` to capture almost 90% of full reviews without doubling T4 GPU memory/compute cost.
+- **Script & Length Sanity Audit:** `0` reviews lack Arabic characters; only `14` rows (`0.10%`) have `<= 3` characters (mostly valid short opinions such as `"حلو"`, `"ملل"`, `"وحش"`).
+- **Cleaned Word-Count Statistics:** `min = 1`, `median = 32.0`, `mean = 61.3`, `P90 = 137.0`, `P95 = 211.0`, `P99 = 485.0`, `max = 2,912`, with **`89.11% <= 128` words**.
+- **Actual `MARBERTv2` WordPiece Subword Token Lengths:** Because Arabic is morphologically rich, `128` words expand slightly into subwords: `min = 3`, `median = 39.0`, `mean = 75.25`, `P90 = 167.0`, **`P95 = 256.0`**, `max = 3,558` (**`85.82% <= 128` subword tokens**; **`95.03% <= 256` subword tokens**).
+- **Class-Conditional Length Pattern:** `Neutral` reviews are the longest on average (`64.31` words / `78.70` tokens mean; `35` words / `43` tokens median) compared to `Negative` (`58.93` words / `72.28` tokens) and `Positive` (`62.13` words / `76.45` tokens), reflecting mixed pros-and-cons commentary.
 
 ![Class Distribution](results/class_distribution.png)
 
@@ -100,11 +102,26 @@ Five strict ML engineering safeguards were audited and verified across the works
 3. Collapses excessive character repetition (`> 2` identical consecutive chars $\rightarrow 2$, preserving emphasis like `جدااا` $\rightarrow$ `جداا` without distorting normal gemination).
 4. Normalizes Alef variants (`إأآا` $\rightarrow$ `ا`) and normalizes whitespace.
 
+**Quantitative Cleaning Impact on `N = 14,384` Unique Reviews:**
+- Alef variants (`إأآ`) normalized: **`10,378` reviews (`72.15%`)**
+- Diacritics / tashkeel removed: **`4,446` reviews (`30.91%`)**
+- Excessive character elongations (`> 2`) collapsed: **`1,351` reviews (`9.39%`)**
+- Tatweel (`ـ`) removed: **`709` reviews (`4.93%`)**
+- HTML tags / URLs: `0` in this dataset slice (handled defensively for real-world inference)
+
 **Verified Behavior Examples:**
 - `"<b>الكتاب</b> مش حلو خالص https://example.com واللهِ جميييييل أوي إإإ"` $\rightarrow$ `"الكتاب مش حلو خالص والله جمييل اوي اا"`
 - `"لا، لم، لن، ليس، غير مفيــد"` $\rightarrow$ `"لا، لم، لن، ليس، غير مفيد"`
 
-**Why Stopwords & Stemming Are Excluded:** Removing Arabic stopwords drops critical negation markers (`مش`, `لا`, `لم`, `لن`, `ليس`, `غير`), and aggressive root stemming destroys inflectional and dialectal cues required by subword WordPiece tokenizers (`AraBERTv02` / `MARBERTv2`).
+**Why Stopwords & Stemming Are Excluded (Measured on `train_split.csv`, `N = 11,507`):**  
+Standard Arabic stopword lists remove negation particles that strongly shift review polarity toward `Negative`:
+- `لا`: **`3,099` reviews (`26.93%`)** — `45.6%` Negative vs `34.1%` Positive
+- `لم`: **`2,714` reviews (`23.59%`)** — `51.8%` Negative vs `29.3%` Positive
+- `غير`: **`1,080` reviews (`9.39%`)** — `48.9%` Negative vs `31.2%` Positive
+- `مش` (Egyptian colloquial): **`736` reviews (`6.40%`)** — `50.7%` Negative vs `27.0%` Positive
+- `ليس`: **`661` reviews (`5.74%`)** — `47.2%` Negative vs `34.0%` Positive
+
+Similarly, aggressive root stemming destroys inflectional/dialectal cues expected by `AraBERTv02`/`MARBERTv2` WordPiece subwords, and normalizing `ة` $\rightarrow$ `ه` or `ى` $\rightarrow$ `ي` was intentionally avoided so BERT preserves lexical distinctions (e.g., `على` vs `علي`).
 
 ---
 
@@ -134,6 +151,8 @@ All values are verified directly from `results/baseline_metrics.json`, `results/
 | 3 | `aubmindlab/bert-base-arabertv02` (Unweighted) | 0.6324 | 0.6905 | 0.7010 | 0.6372 | 0.6959 | 0.7095 |
 | 4 | `UBC-NLP/MARBERTv2` (Unweighted) | 0.6487 | **0.7040** | **0.7093** | 0.6612 | 0.7098 | **0.7158** |
 | 5 | `UBC-NLP/MARBERTv2` (**Balanced Weighted CE**) | **0.6551** | 0.7006 | 0.6892 | **0.6764** | **0.7163** | 0.7095 |
+
+![Model Comparison](results/model_comparison.png)
 
 ### 6.2 Test Per-Class Breakdown (`N = 1,439`)
 
@@ -217,7 +236,10 @@ Negation particles (`مش`, `لا`, `لم`, `لن`, `ليس`, `غير`) appear i
 Published LABR benchmarks reporting `85–90%` typically evaluate **binary** sentiment (dropping 3-star reviews altogether). Keeping 3-star `Neutral` reviews introduces genuine boundary overlap with 2-star and 4-star reviews and occasional user rating/text mismatch, as confirmed by our error analysis and the low `5.49%` extreme Neg$\leftrightarrow$Pos confusion rate.
 
 **Q7. Why did you choose `max_length = 128`?**  
-Our EDA on all `14,384` cleaned reviews showed a median of `32` words, mean of `61.3` words, and `89.11%` coverage at `<= 128` words (`P90 = 137`), offering nearly 90% full-review coverage at half the memory and runtime of `256` tokens on a Colab T4 GPU.
+Our EDA on all `14,384` cleaned reviews showed a median of `32` words (`39` `MARBERTv2` subword tokens) and `89.11%` full coverage by words (`85.82%` by actual `MARBERTv2` subword tokens). Extending to `256` tokens (`P95 = 256.0`, `95.03%` coverage) doubles attention memory/time on a T4 GPU for only ~`9.2%` additional full-length coverage, making `128` a practical efficiency/coverage trade-off and `256` a clear next step.
 
-**Q8. How did you verify that Colab training and local inference match completely?**  
+**Q8. Why did you avoid normalizing `ة -> ه` or `ى -> ي` and why keep emojis/punctuation?**  
+Over-normalizing `ة`/`ه` and `ى`/`ي` collapses distinct Arabic lemmas (`على` vs `علي`) that pretrained Transformer vocabularies (`MARBERTv2` / `AraBERTv02`) already distinguish cleanly. Likewise, `MARBERTv2` was pretrained on social/user text where punctuation and emoticons (e.g., `!!!`, `:)`) carry real sentiment cues.
+
+**Q9. How did you verify that Colab training and local inference match completely?**  
 Comparing `data/test_split.csv` generated locally and in Colab showed `100%` row-for-row parity (`1,439` rows, identical `clean_text` and `label`), and re-evaluating the downloaded `saved_model/` locally via `src/evaluate.py` reproduced Colab's exact test `Macro-F1` (`0.6764`) and `Accuracy` (`0.7095`) with `0.0` discrepancy.

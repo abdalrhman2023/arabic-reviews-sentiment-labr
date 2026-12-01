@@ -36,6 +36,7 @@ from src.preprocessing import clean_arabic_text
 
 TEST_METRICS_PATH = RESULTS_DIR / "test_metrics.json"
 CONFUSION_MATRIX_PATH = RESULTS_DIR / "confusion_matrix.png"
+MODEL_COMPARISON_PATH = RESULTS_DIR / "model_comparison.png"
 ERROR_ANALYSIS_PATH = DATA_DIR / "error_analysis.csv"
 
 
@@ -105,6 +106,85 @@ def plot_confusion_matrix(cm: np.ndarray, macro_f1: float, accuracy: float) -> N
 
     plt.tight_layout()
     fig.savefig(CONFUSION_MATRIX_PATH, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_model_comparison() -> None:
+    """Save 200-DPI comparison bar chart from saved baseline and transformer JSON metrics."""
+    baseline_path = RESULTS_DIR / "baseline_metrics.json"
+    transformer_path = RESULTS_DIR / "transformer_metrics.json"
+    if not baseline_path.exists() or not transformer_path.exists():
+        return
+
+    with open(baseline_path, "r", encoding="utf-8") as f:
+        base_data = json.load(f)
+    with open(transformer_path, "r", encoding="utf-8") as f:
+        trans_data = json.load(f)
+
+    rows = []
+    name_map = {
+        "baseline_1_word_tfidf_logreg": "TF-IDF\nLogReg",
+        "baseline_2_word_char_tfidf_linearsvc": "TF-IDF\nLinearSVC",
+        "exp3_arabertv02": "AraBERTv02\n(Unweighted)",
+        "exp4_marbertv2_unweighted": "MARBERTv2\n(Unweighted)",
+        "exp5_marbertv2_weighted": "MARBERTv2\n(Weighted CE)",
+    }
+
+    for key in ("baseline_1_word_tfidf_logreg", "baseline_2_word_char_tfidf_linearsvc"):
+        m = base_data.get("models", {}).get(key, {}).get("test")
+        if m:
+            rows.append(
+                {
+                    "Model": name_map[key],
+                    "Macro-F1": m["macro_f1"],
+                    "Accuracy": m["accuracy"],
+                    "Neutral F1": m["per_class"].get("Neutral", {}).get("f1", 0.0),
+                }
+            )
+
+    for key in ("exp3_arabertv02", "exp4_marbertv2_unweighted", "exp5_marbertv2_weighted"):
+        m = trans_data.get("models", {}).get(key, {}).get("test")
+        if m:
+            rows.append(
+                {
+                    "Model": name_map[key],
+                    "Macro-F1": m["macro_f1"],
+                    "Accuracy": m["accuracy"],
+                    "Neutral F1": m["per_class"].get("Neutral", {}).get("f1", 0.0),
+                }
+            )
+
+    if not rows:
+        return
+
+    comp_df = pd.DataFrame(rows)
+    melted = comp_df.melt(id_vars="Model", var_name="Metric", value_name="Score")
+
+    sns.set_theme(style="whitegrid", context="notebook")
+    fig, ax = plt.subplots(figsize=(10.5, 5.2), dpi=200)
+    palette = {"Macro-F1": "#1b9e77", "Accuracy": "#2b8cbe", "Neutral F1": "#7570b3"}
+
+    sns.barplot(
+        data=melted,
+        x="Model",
+        y="Score",
+        hue="Metric",
+        palette=palette,
+        edgecolor="black",
+        alpha=0.92,
+        ax=ax,
+    )
+    ax.set_title("Model Comparison on Unseen LABR Test Split (N = 1,439)", fontsize=12.5, fontweight="bold", pad=12)
+    ax.set_xlabel("")
+    ax.set_ylabel("Score", fontsize=11)
+    ax.set_ylim(0, 0.86)
+    ax.legend(title="Metric", loc="upper left", ncol=3, frameon=True)
+
+    for container in ax.containers:
+        ax.bar_label(container, fmt="%.3f", padding=2.5, fontsize=8.5, fontweight="semibold")
+
+    plt.tight_layout()
+    fig.savefig(MODEL_COMPARISON_PATH, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -217,6 +297,7 @@ def main() -> None:
         json.dump(metrics_payload, f, indent=2, ensure_ascii=False)
 
     plot_confusion_matrix(cm=cm, macro_f1=macro_f1, accuracy=accuracy)
+    plot_model_comparison()
     errors_df = export_error_analysis(
         test_df=test_df, y_true=y_true, y_pred=y_pred, probs=probs, top_k=30
     )
@@ -235,6 +316,7 @@ def main() -> None:
         )
     print(f"\nSaved metrics:          {TEST_METRICS_PATH}")
     print(f"Saved confusion matrix: {CONFUSION_MATRIX_PATH}")
+    print(f"Saved model comparison: {MODEL_COMPARISON_PATH}")
     print(f"Saved top {len(errors_df)} errors:     {ERROR_ANALYSIS_PATH}")
     print("=" * 72)
 

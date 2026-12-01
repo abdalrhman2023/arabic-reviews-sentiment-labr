@@ -135,8 +135,8 @@ def plot_class_distribution(df: pd.DataFrame) -> None:
     axes[1].set_xlabel("Dataset Split", fontsize=11)
     axes[1].set_ylabel("Percentage within Split (%)", fontsize=11)
     axes[1].set_xticklabels(["Train (80%)", "Validation (10%)", "Test (10%)"], rotation=0)
-    axes[1].set_ylim(0, split_pcts.values.max() * 1.2)
-    axes[1].legend(title="Class", frameon=True)
+    axes[1].set_ylim(0, split_pcts.values.max() * 1.30)
+    axes[1].legend(title="Class", loc="upper center", ncol=3, frameon=True)
 
     plt.tight_layout()
     fig.savefig(CLASS_DIST_PLOT_PATH, dpi=300, bbox_inches="tight")
